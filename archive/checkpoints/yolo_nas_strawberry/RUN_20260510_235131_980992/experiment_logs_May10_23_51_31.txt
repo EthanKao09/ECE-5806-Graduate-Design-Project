@@ -1,0 +1,645 @@
+--------- config parameters ----------
+{
+    "checkpoint_params": {
+        "load_checkpoint": false,
+        "schema": null
+    },
+    "training_hyperparams": {
+        "lr_warmup_epochs": 3,
+        "lr_warmup_steps": 0,
+        "lr_cooldown_epochs": 0,
+        "warmup_initial_lr": 1e-06,
+        "cosine_final_lr_ratio": 0.1,
+        "optimizer": "AdamW",
+        "optimizer_params": {
+            "weight_decay": 0.0001
+        },
+        "criterion_params": {},
+        "ema": true,
+        "batch_accumulate": 1,
+        "ema_params": {
+            "decay": 0.9,
+            "decay_type": "threshold"
+        },
+        "zero_weight_decay_on_bias_and_bn": true,
+        "load_opt_params": true,
+        "run_validation_freq": 1,
+        "run_test_freq": 1,
+        "save_model": true,
+        "metric_to_watch": "mAP@0.50",
+        "launch_tensorboard": false,
+        "tb_files_user_prompt": false,
+        "silent_mode": false,
+        "mixed_precision": false,
+        "tensorboard_port": null,
+        "save_ckpt_epoch_list": [],
+        "average_best_models": false,
+        "dataset_statistics": false,
+        "save_tensorboard_to_s3": false,
+        "lr_schedule_function": null,
+        "train_metrics_list": [],
+        "valid_metrics_list": [
+            "DetectionMetrics_050(\n  (post_prediction_callback): PPYoloEPostPredictionCallback()\n)"
+        ],
+        "greater_metric_to_watch_is_better": true,
+        "precise_bn": false,
+        "precise_bn_batch_size": null,
+        "seed": 42,
+        "lr_mode": "cosine",
+        "phase_callbacks": null,
+        "log_installed_packages": true,
+        "sg_logger": "base_sg_logger",
+        "sg_logger_params": {
+            "tb_files_user_prompt": false,
+            "project_name": "",
+            "launch_tensorboard": false,
+            "tensorboard_port": null,
+            "save_checkpoints_remote": false,
+            "save_tensorboard_remote": false,
+            "save_logs_remote": false
+        },
+        "warmup_mode": "linear_epoch_step",
+        "step_lr_update_freq": null,
+        "lr_updates": [],
+        "initial_lr": 0.0005,
+        "clip_grad_norm": null,
+        "pre_prediction_callback": null,
+        "ckpt_best_name": "ckpt_best.pth",
+        "enable_qat": false,
+        "resume": false,
+        "resume_path": null,
+        "ckpt_name": "ckpt_latest.pth",
+        "resume_strict_load": false,
+        "sync_bn": false,
+        "kill_ddp_pgroup_on_end": true,
+        "max_train_batches": null,
+        "max_valid_batches": null,
+        "resume_from_remote_sg_logger": false,
+        "torch_compile": false,
+        "torch_compile_loss": false,
+        "torch_compile_options": {
+            "mode": "reduce-overhead",
+            "fullgraph": false,
+            "dynamic": false,
+            "backend": "inductor",
+            "options": null,
+            "disable": false
+        },
+        "finetune": false,
+        "schema": {
+            "type": "object",
+            "properties": {
+                "max_epochs": {
+                    "type": "number",
+                    "minimum": 1
+                },
+                "lr_decay_factor": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                },
+                "lr_warmup_epochs": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 10
+                },
+                "initial_lr": {
+                    "anyOf": [
+                        {
+                            "type": [
+                                "number",
+                                "string",
+                                "boolean",
+                                "null"
+                            ]
+                        },
+                        {
+                            "type": "object",
+                            "patternProperties": {
+                                "^[a-zA-Z0-9_.]+$": {
+                                    "type": "number"
+                                }
+                            },
+                            "additionalProperties": false
+                        }
+                    ]
+                }
+            },
+            "if": {
+                "properties": {
+                    "lr_mode": {
+                        "const": "StepLRScheduler"
+                    }
+                }
+            },
+            "then": {
+                "required": [
+                    "lr_updates",
+                    "lr_decay_factor"
+                ]
+            },
+            "required": [
+                "max_epochs",
+                "lr_mode",
+                "initial_lr",
+                "loss"
+            ]
+        },
+        "ckpt_root_dir": "D:\\CS_5934 - Capstone\\archive\\checkpoints",
+        "max_epochs": 50,
+        "loss": "PPYoloELoss(\n  (static_assigner): ATSSAssigner()\n  (assigner): TaskAlignedAssigner()\n)"
+    },
+    "dataset_params": {
+        "train_dataset_params": "{'data_dir': 'D:\\\\CS_5934 - Capstone\\\\archive', 'images_dir': 'train/images', 'labels_dir': 'train/labels', 'classes': ['strawberry'], 'input_dim': [640, 640], 'cache_annotations': True, 'ignore_empty_annotations': True, 'transforms': [{'DetectionMosaic': {'input_dim': [640, 640], 'prob': 1.0}}, {'DetectionRandomAffine': {'degrees': 10.0, 'translate': 0.1, 'scales': [0.1, 2], 'shear': 2.0, 'target_size': [640, 640], 'filter_box_candidates': True, 'wh_thr': 2, 'area_thr': 0.1, 'ar_thr': 20}}, {'DetectionMixup': {'input_dim': [640, 640], 'mixup_scale': [0.5, 1.5], 'prob': 1.0, 'flip_prob': 0.5}}, {'DetectionHSV': {'prob': 1.0, 'hgain': 5, 'sgain': 30, 'vgain': 30}}, {'DetectionHorizontalFlip': {'prob': 0.5}}, {'DetectionPaddedRescale': {'input_dim': [640, 640]}}, {'DetectionTargetsFormatTransform': {'input_dim': [640, 640], 'output_format': 'LABEL_CXCYWH'}}], 'class_inclusion_list': None, 'max_num_samples': None}",
+        "train_dataloader_params": {
+            "batch_size": 4,
+            "num_workers": 0,
+            "shuffle": true,
+            "drop_last": true,
+            "pin_memory": true,
+            "collate_fn": "<super_gradients.training.utils.collate_fn.detection_collate_fn.DetectionCollateFN object at 0x0000028D20C3B010>"
+        },
+        "valid_dataset_params": "{'data_dir': 'D:\\\\CS_5934 - Capstone\\\\archive', 'images_dir': 'val/images', 'labels_dir': 'val/labels', 'classes': ['strawberry'], 'input_dim': [640, 640], 'cache_annotations': True, 'ignore_empty_annotations': True, 'transforms': [{'DetectionPaddedRescale': {'input_dim': [640, 640]}}, {'DetectionTargetsFormatTransform': {'input_dim': [640, 640], 'output_format': 'LABEL_CXCYWH'}}], 'class_inclusion_list': None, 'max_num_samples': None}",
+        "valid_dataloader_params": {
+            "batch_size": 4,
+            "num_workers": 0,
+            "shuffle": true,
+            "drop_last": true,
+            "pin_memory": true,
+            "collate_fn": "<super_gradients.training.utils.collate_fn.detection_collate_fn.DetectionCollateFN object at 0x0000028D20C3B010>"
+        }
+    },
+    "additional_log_items": {
+        "initial_LR": 0.0005,
+        "num_devices": 1,
+        "multi_gpu": "None",
+        "device_type": "cpu",
+        "installed_packages": {
+            "sphinx": "4.0.3",
+            "absl-py": "2.4.0",
+            "alabaster": "0.7.16",
+            "albumentations": "1.3.1",
+            "antlr4-python3-runtime": "4.9.3",
+            "arabic-reshaper": "3.0.0",
+            "asn1crypto": "1.5.1",
+            "asttokens": "3.0.1",
+            "attrs": "26.1.0",
+            "babel": "2.18.0",
+            "boto3": "1.42.75",
+            "botocore": "1.42.75",
+            "build": "1.4.1",
+            "certifi": "2026.2.25",
+            "cffi": "2.0.0",
+            "charset-normalizer": "3.4.6",
+            "click": "8.3.1",
+            "colorama": "0.4.6",
+            "coloredlogs": "15.0.1",
+            "comm": "0.2.3",
+            "contourpy": "1.3.2",
+            "coverage": "5.3.1",
+            "cryptography": "46.0.5",
+            "cssselect2": "0.9.0",
+            "cycler": "0.12.1",
+            "data-gradients": "0.3.2",
+            "debugpy": "1.8.20",
+            "decorator": "5.2.1",
+            "deprecated": "1.3.1",
+            "docutils": "0.17.1",
+            "einops": "0.3.2",
+            "exceptiongroup": "1.3.1",
+            "executing": "2.2.1",
+            "filelock": "3.25.2",
+            "flatbuffers": "25.12.19",
+            "fonttools": "4.62.1",
+            "fsspec": "2026.2.0",
+            "future": "1.0.0",
+            "grpcio": "1.78.0",
+            "html5lib": "1.1",
+            "humanfriendly": "10.0",
+            "hydra-core": "1.3.2",
+            "idna": "3.11",
+            "imagededup": "0.3.3.post2",
+            "imageio": "2.37.3",
+            "imagesize": "2.0.0",
+            "ipykernel": "7.2.0",
+            "ipython": "8.38.0",
+            "jedi": "0.19.2",
+            "jinja2": "3.1.6",
+            "jmespath": "1.1.0",
+            "joblib": "1.5.3",
+            "json-tricks": "3.16.1",
+            "jsonschema": "4.26.0",
+            "jsonschema-specifications": "2025.9.1",
+            "jupyter-client": "8.8.0",
+            "jupyter-core": "5.9.1",
+            "kiwisolver": "1.5.0",
+            "lazy-loader": "0.5",
+            "lxml": "6.0.2",
+            "markdown": "3.10.2",
+            "markdown-it-py": "4.0.0",
+            "markupsafe": "3.0.3",
+            "matplotlib": "3.10.8",
+            "matplotlib-inline": "0.2.1",
+            "mdurl": "0.1.2",
+            "mpmath": "1.3.0",
+            "nest-asyncio": "1.6.0",
+            "networkx": "3.4.2",
+            "numpy": "1.23.0",
+            "omegaconf": "2.3.0",
+            "onnx": "1.15.0",
+            "onnxruntime": "1.15.0",
+            "onnxsim": "0.6.2",
+            "opencv-python": "4.11.0.86",
+            "opencv-python-headless": "4.11.0.86",
+            "oscrypto": "1.3.0",
+            "packaging": "26.0",
+            "pandas": "2.3.3",
+            "parso": "0.8.6",
+            "pillow": "12.2.0",
+            "pip": "23.0.1",
+            "pip-tools": "7.5.3",
+            "platformdirs": "4.9.4",
+            "prompt-toolkit": "3.0.52",
+            "protobuf": "3.20.3",
+            "psutil": "7.2.2",
+            "pure-eval": "0.2.3",
+            "pydeprecate": "0.3.2",
+            "pycparser": "3.0",
+            "pygments": "2.19.2",
+            "pyhanko": "0.34.1",
+            "pyhanko-certvalidator": "0.30.1",
+            "pyparsing": "3.3.2",
+            "pypdf": "6.9.2",
+            "pyproject-hooks": "1.2.0",
+            "pyreadline3": "3.5.4",
+            "python-bidi": "0.6.7",
+            "python-dateutil": "2.9.0.post0",
+            "pytz": "2026.1.post1",
+            "pywavelets": "1.8.0",
+            "pyyaml": "6.0.3",
+            "pyzmq": "27.1.0",
+            "qudida": "0.0.4",
+            "rapidfuzz": "3.14.3",
+            "referencing": "0.37.0",
+            "reportlab": "3.6.13",
+            "requests": "2.32.5",
+            "rich": "14.3.3",
+            "rpds-py": "0.30.0",
+            "s3transfer": "0.16.0",
+            "scikit-image": "0.24.0",
+            "scikit-learn": "1.7.2",
+            "scipy": "1.13.1",
+            "seaborn": "0.13.2",
+            "setuptools": "81.0.0",
+            "six": "1.17.0",
+            "snowballstemmer": "3.0.1",
+            "sphinx-rtd-theme": "1.3.0",
+            "sphinxcontrib-applehelp": "2.0.0",
+            "sphinxcontrib-devhelp": "2.0.0",
+            "sphinxcontrib-htmlhelp": "2.1.0",
+            "sphinxcontrib-jquery": "4.1",
+            "sphinxcontrib-jsmath": "1.0.1",
+            "sphinxcontrib-qthelp": "2.0.0",
+            "sphinxcontrib-serializinghtml": "2.0.0",
+            "stack-data": "0.6.3",
+            "stringcase": "1.2.0",
+            "super-gradients": "3.7.1",
+            "svglib": "1.5.1",
+            "sympy": "1.14.0",
+            "tensorboard": "2.20.0",
+            "tensorboard-data-server": "0.7.2",
+            "termcolor": "1.1.0",
+            "threadpoolctl": "3.6.0",
+            "tifffile": "2025.5.10",
+            "tinycss2": "1.5.1",
+            "tomli": "2.4.0",
+            "torch": "2.11.0",
+            "torchmetrics": "0.8.0",
+            "torchvision": "0.26.0",
+            "tornado": "6.5.5",
+            "tqdm": "4.67.3",
+            "traitlets": "5.14.3",
+            "treelib": "1.6.1",
+            "typing-extensions": "4.15.0",
+            "tzdata": "2025.3",
+            "tzlocal": "5.3.1",
+            "uritools": "6.0.1",
+            "urllib3": "2.6.3",
+            "wcwidth": "0.6.0",
+            "webencodings": "0.5.1",
+            "werkzeug": "3.1.7",
+            "wheel": "0.46.3",
+            "wrapt": "2.1.2",
+            "xhtml2pdf": "0.2.11",
+            "autocommand": "2.2.2",
+            "backports.tarfile": "1.2.0",
+            "importlib-metadata": "8.7.1",
+            "jaraco.text": "4.0.0",
+            "jaraco-context": "6.1.0",
+            "jaraco-functools": "4.4.0",
+            "more-itertools": "10.8.0",
+            "zipp": "3.23.0"
+        }
+    }
+}
+------- config parameters end --------
+
+Epoch 0 (1/50)  - Train_Inference_Time: 15759.533643722534	Train_PPYoloELoss/loss_cls: 1.2767469882965088	Train_PPYoloELoss/loss_iou: 1.4721397161483765	Train_PPYoloELoss/loss_dfl: 1.5207089185714722	Train_PPYoloELoss/loss: 4.269595623016357	
+
+Epoch 0 (1/50)  - Valid_Inference_Time: 642.0044898986816	Valid_PPYoloELoss/loss_cls: 1.5768736600875854	Valid_PPYoloELoss/loss_iou: 1.6565461158752441	Valid_PPYoloELoss/loss_dfl: 1.4100066423416138	Valid_PPYoloELoss/loss: 4.643426418304443	Valid_Precision@0.50: 0.0	Valid_Recall@0.50: 0.0	Valid_mAP@0.50: 0.00021856490639038384	Valid_F1@0.50: 0.0	Valid_Best_score_threshold: 0.0	
+
+Epoch 0 (1/50)  - LR/default: 1e-06	
+
+Epoch 1 (2/50)  - Train_Inference_Time: 16404.24609184265	Train_PPYoloELoss/loss_cls: 1.0911319255828857	Train_PPYoloELoss/loss_iou: 1.4690505266189575	Train_PPYoloELoss/loss_dfl: 1.5053088665008545	Train_PPYoloELoss/loss: 4.065491199493408	
+
+Epoch 1 (2/50)  - Valid_Inference_Time: 673.163652420044	Valid_PPYoloELoss/loss_cls: 1.5168819427490234	Valid_PPYoloELoss/loss_iou: 1.6909664869308472	Valid_PPYoloELoss/loss_dfl: 1.4107835292816162	Valid_PPYoloELoss/loss: 4.6186323165893555	Valid_Precision@0.50: 0.0	Valid_Recall@0.50: 0.0	Valid_mAP@0.50: 0.0	Valid_F1@0.50: 0.0	Valid_Best_score_threshold: 0.0	
+
+Epoch 1 (2/50)  - LR/default: 0.00016733333333333333	
+
+Epoch 2 (3/50)  - Train_Inference_Time: 16605.148315429688	Train_PPYoloELoss/loss_cls: 0.7034022212028503	Train_PPYoloELoss/loss_iou: 1.5424903631210327	Train_PPYoloELoss/loss_dfl: 1.4289820194244385	Train_PPYoloELoss/loss: 3.674875020980835	
+
+Epoch 2 (3/50)  - Valid_Inference_Time: 656.625509262085	Valid_PPYoloELoss/loss_cls: 1.5011650323867798	Valid_PPYoloELoss/loss_iou: 1.7089269161224365	Valid_PPYoloELoss/loss_dfl: 1.4124797582626343	Valid_PPYoloELoss/loss: 4.62257194519043	Valid_Precision@0.50: 0.0	Valid_Recall@0.50: 0.0	Valid_mAP@0.50: 0.0	Valid_F1@0.50: 0.0	Valid_Best_score_threshold: 0.0	
+
+Epoch 2 (3/50)  - LR/default: 0.0003336666666666667	
+
+Epoch 3 (4/50)  - Train_Inference_Time: 16355.067491531372	Train_PPYoloELoss/loss_cls: 0.9468869566917419	Train_PPYoloELoss/loss_iou: 1.2145099639892578	Train_PPYoloELoss/loss_dfl: 1.3222135305404663	Train_PPYoloELoss/loss: 3.4836106300354004	
+
+Epoch 3 (4/50)  - Valid_Inference_Time: 613.7769222259521	Valid_PPYoloELoss/loss_cls: 1.5098556280136108	Valid_PPYoloELoss/loss_iou: 1.7039498090744019	Valid_PPYoloELoss/loss_dfl: 1.414902925491333	Valid_PPYoloELoss/loss: 4.628708362579346	Valid_Precision@0.50: 0.0	Valid_Recall@0.50: 0.0	Valid_mAP@0.50: 0.0	Valid_F1@0.50: 0.0	Valid_Best_score_threshold: 0.0	
+
+Epoch 3 (4/50)  - LR/default: 0.0005	
+
+Epoch 4 (5/50)  - Train_Inference_Time: 16021.203517913818	Train_PPYoloELoss/loss_cls: 0.8613377809524536	Train_PPYoloELoss/loss_iou: 1.2278932332992554	Train_PPYoloELoss/loss_dfl: 1.2363605499267578	Train_PPYoloELoss/loss: 3.325591564178467	
+
+Epoch 4 (5/50)  - Valid_Inference_Time: 590.1882648468018	Valid_PPYoloELoss/loss_cls: 1.4878262281417847	Valid_PPYoloELoss/loss_iou: 1.7214186191558838	Valid_PPYoloELoss/loss_dfl: 1.4139981269836426	Valid_PPYoloELoss/loss: 4.6232428550720215	Valid_Precision@0.50: 0.0	Valid_Recall@0.50: 0.0	Valid_mAP@0.50: 0.0	Valid_F1@0.50: 0.0	Valid_Best_score_threshold: 0.0	
+
+Epoch 4 (5/50)  - LR/default: 0.0004996330483833805	
+
+Epoch 5 (6/50)  - Train_Inference_Time: 16184.280157089233	Train_PPYoloELoss/loss_cls: 0.8371689915657043	Train_PPYoloELoss/loss_iou: 1.195678472518921	Train_PPYoloELoss/loss_dfl: 1.1766740083694458	Train_PPYoloELoss/loss: 3.209521532058716	
+
+Epoch 5 (6/50)  - Valid_Inference_Time: 663.6857986450195	Valid_PPYoloELoss/loss_cls: 1.5648552179336548	Valid_PPYoloELoss/loss_iou: 1.6783465147018433	Valid_PPYoloELoss/loss_dfl: 1.4107670783996582	Valid_PPYoloELoss/loss: 4.653968811035156	Valid_Precision@0.50: 0.0	Valid_Recall@0.50: 0.0	Valid_mAP@0.50: 0.0	Valid_F1@0.50: 0.0	Valid_Best_score_threshold: 0.0	
+
+Epoch 5 (6/50)  - LR/default: 0.0004982790957761482	
+
+Epoch 6 (7/50)  - Train_Inference_Time: 16179.79621887207	Train_PPYoloELoss/loss_cls: 0.8739399313926697	Train_PPYoloELoss/loss_iou: 1.1833035945892334	Train_PPYoloELoss/loss_dfl: 1.1595211029052734	Train_PPYoloELoss/loss: 3.216764450073242	
+
+Epoch 6 (7/50)  - Valid_Inference_Time: 647.3753452301025	Valid_PPYoloELoss/loss_cls: 1.291567087173462	Valid_PPYoloELoss/loss_iou: 1.7762033939361572	Valid_PPYoloELoss/loss_dfl: 1.4094371795654297	Valid_PPYoloELoss/loss: 4.477207660675049	Valid_Precision@0.50: 0.0	Valid_Recall@0.50: 0.0	Valid_mAP@0.50: 0.0	Valid_F1@0.50: 0.0	Valid_Best_score_threshold: 0.0	
+
+Epoch 6 (7/50)  - LR/default: 0.000495933956884109	
+
+Epoch 7 (8/50)  - Train_Inference_Time: 16703.988552093506	Train_PPYoloELoss/loss_cls: 0.8873446583747864	Train_PPYoloELoss/loss_iou: 1.1077320575714111	Train_PPYoloELoss/loss_dfl: 1.0999003648757935	Train_PPYoloELoss/loss: 3.0949771404266357	
+
+Epoch 7 (8/50)  - Valid_Inference_Time: 637.5916004180908	Valid_PPYoloELoss/loss_cls: 1.2575968503952026	Valid_PPYoloELoss/loss_iou: 1.7053165435791016	Valid_PPYoloELoss/loss_dfl: 1.3923012018203735	Valid_PPYoloELoss/loss: 4.355214595794678	Valid_Precision@0.50: 0.0	Valid_Recall@0.50: 0.0	Valid_mAP@0.50: 0.007200720254331827	Valid_F1@0.50: 0.0	Valid_Best_score_threshold: 0.0	
+
+Epoch 7 (8/50)  - LR/default: 0.0004926080423079403	
+
+Epoch 8 (9/50)  - Train_Inference_Time: 16191.386938095093	Train_PPYoloELoss/loss_cls: 0.9566560387611389	Train_PPYoloELoss/loss_iou: 1.0777491331100464	Train_PPYoloELoss/loss_dfl: 1.0248620510101318	Train_PPYoloELoss/loss: 3.059267282485962	
+
+Epoch 8 (9/50)  - Valid_Inference_Time: 653.7439823150635	Valid_PPYoloELoss/loss_cls: 1.166335105895996	Valid_PPYoloELoss/loss_iou: 1.4528361558914185	Valid_PPYoloELoss/loss_dfl: 1.279801607131958	Valid_PPYoloELoss/loss: 3.898972749710083	Valid_Precision@0.50: 0.0	Valid_Recall@0.50: 0.0	Valid_mAP@0.50: 0.0510934554040432	Valid_F1@0.50: 0.0	Valid_Best_score_threshold: 0.019999999552965164	
+
+Epoch 8 (9/50)  - LR/default: 0.000488316116532875	
+
+Epoch 9 (10/50)  - Train_Inference_Time: 16008.049964904785	Train_PPYoloELoss/loss_cls: 0.9758105874061584	Train_PPYoloELoss/loss_iou: 1.0180069208145142	Train_PPYoloELoss/loss_dfl: 1.0187814235687256	Train_PPYoloELoss/loss: 3.012599229812622	
+
+Epoch 9 (10/50)  - Valid_Inference_Time: 615.4921054840088	Valid_PPYoloELoss/loss_cls: 1.1613187789916992	Valid_PPYoloELoss/loss_iou: 1.383939266204834	Valid_PPYoloELoss/loss_dfl: 1.2286940813064575	Valid_PPYoloELoss/loss: 3.773952007293701	Valid_Precision@0.50: 0.0	Valid_Recall@0.50: 0.0	Valid_mAP@0.50: 0.10654841363430023	Valid_F1@0.50: 0.0	Valid_Best_score_threshold: 0.019999999552965164	
+
+Epoch 9 (10/50)  - LR/default: 0.0004830772323858191	
+
+Epoch 10 (11/50)  - Train_Inference_Time: 16587.00180053711	Train_PPYoloELoss/loss_cls: 0.9062508940696716	Train_PPYoloELoss/loss_iou: 0.9909716844558716	Train_PPYoloELoss/loss_dfl: 0.9877372980117798	Train_PPYoloELoss/loss: 2.8849599361419678	
+
+Epoch 10 (11/50)  - Valid_Inference_Time: 667.8516864776611	Valid_PPYoloELoss/loss_cls: 1.2160818576812744	Valid_PPYoloELoss/loss_iou: 1.222447156906128	Valid_PPYoloELoss/loss_dfl: 1.1877892017364502	Valid_PPYoloELoss/loss: 3.6263182163238525	Valid_Precision@0.50: 0.4000000059604645	Valid_Recall@0.50: 0.0	Valid_mAP@0.50: 0.11312959343194962	Valid_F1@0.50: 0.0	Valid_Best_score_threshold: 0.03999999910593033	
+
+Epoch 10 (11/50)  - LR/default: 0.0004769146464555557	
+
+Epoch 11 (12/50)  - Train_Inference_Time: 16671.59390449524	Train_PPYoloELoss/loss_cls: 0.9293249845504761	Train_PPYoloELoss/loss_iou: 1.0110809803009033	Train_PPYoloELoss/loss_dfl: 0.9988843202590942	Train_PPYoloELoss/loss: 2.9392905235290527	
+
+Epoch 11 (12/50)  - Valid_Inference_Time: 611.6268634796143	Valid_PPYoloELoss/loss_cls: 1.131556510925293	Valid_PPYoloELoss/loss_iou: 1.2648845911026	Valid_PPYoloELoss/loss_dfl: 1.1761798858642578	Valid_PPYoloELoss/loss: 3.5726208686828613	Valid_Precision@0.50: 0.23404255509376526	Valid_Recall@0.50: 0.0	Valid_mAP@0.50: 0.05359174311161041	Valid_F1@0.50: 0.0	Valid_Best_score_threshold: 0.04999999701976776	
+
+Epoch 11 (12/50)  - LR/default: 0.00046985571585149877	
+
+Epoch 12 (13/50)  - Train_Inference_Time: 15972.708225250244	Train_PPYoloELoss/loss_cls: 0.9026433825492859	Train_PPYoloELoss/loss_iou: 0.9640534520149231	Train_PPYoloELoss/loss_dfl: 0.9795092344284058	Train_PPYoloELoss/loss: 2.8462061882019043	
+
+Epoch 12 (13/50)  - Valid_Inference_Time: 676.5995025634766	Valid_PPYoloELoss/loss_cls: 1.1942286491394043	Valid_PPYoloELoss/loss_iou: 1.028285026550293	Valid_PPYoloELoss/loss_dfl: 1.0748902559280396	Valid_PPYoloELoss/loss: 3.2974038124084473	Valid_Precision@0.50: 0.12837837636470795	Valid_Recall@0.50: 0.06451612710952759	Valid_mAP@0.50: 0.0713047906756401	Valid_F1@0.50: 0.08587571233510971	Valid_Best_score_threshold: 0.05999999865889549	
+
+Epoch 12 (13/50)  - LR/default: 0.0004619317767593123	
+
+Epoch 13 (14/50)  - Train_Inference_Time: 15649.381160736084	Train_PPYoloELoss/loss_cls: 0.8807640075683594	Train_PPYoloELoss/loss_iou: 0.9586171507835388	Train_PPYoloELoss/loss_dfl: 0.9332477450370789	Train_PPYoloELoss/loss: 2.7726287841796875	
+
+Epoch 13 (14/50)  - Valid_Inference_Time: 666.6920185089111	Valid_PPYoloELoss/loss_cls: 1.1979681253433228	Valid_PPYoloELoss/loss_iou: 1.0099759101867676	Valid_PPYoloELoss/loss_dfl: 1.0069609880447388	Valid_PPYoloELoss/loss: 3.21490478515625	Valid_Precision@0.50: 0.1031390130519867	Valid_Recall@0.50: 0.23333333432674408	Valid_mAP@0.50: 0.04794507101178169	Valid_F1@0.50: 0.1430475413799286	Valid_Best_score_threshold: 0.08999999612569809	
+
+Epoch 13 (14/50)  - LR/default: 0.000453178005332512	
+
+Epoch 14 (15/50)  - Train_Inference_Time: 16231.590270996094	Train_PPYoloELoss/loss_cls: 0.9406734704971313	Train_PPYoloELoss/loss_iou: 0.9489924311637878	Train_PPYoloELoss/loss_dfl: 0.956489622592926	Train_PPYoloELoss/loss: 2.8461554050445557	
+
+Epoch 14 (15/50)  - Valid_Inference_Time: 847.3186492919922	Valid_PPYoloELoss/loss_cls: 1.1007384061813354	Valid_PPYoloELoss/loss_iou: 0.9704079627990723	Valid_PPYoloELoss/loss_dfl: 0.9379252195358276	Valid_PPYoloELoss/loss: 3.0090718269348145	Valid_Precision@0.50: 0.14024390280246735	Valid_Recall@0.50: 0.2950819730758667	Valid_mAP@0.50: 0.07591201364994049	Valid_F1@0.50: 0.19012629985809326	Valid_Best_score_threshold: 0.08999999612569809	
+
+Epoch 14 (15/50)  - LR/default: 0.0004436332615375822	
+
+Epoch 15 (16/50)  - Train_Inference_Time: 16595.679759979248	Train_PPYoloELoss/loss_cls: 0.9188550114631653	Train_PPYoloELoss/loss_iou: 0.917041003704071	Train_PPYoloELoss/loss_dfl: 0.9081472158432007	Train_PPYoloELoss/loss: 2.7440433502197266	
+
+Epoch 15 (16/50)  - Valid_Inference_Time: 643.8257694244385	Valid_PPYoloELoss/loss_cls: 0.9393900036811829	Valid_PPYoloELoss/loss_iou: 0.887546181678772	Valid_PPYoloELoss/loss_dfl: 0.8566402196884155	Valid_PPYoloELoss/loss: 2.6835765838623047	Valid_Precision@0.50: 0.09859155118465424	Valid_Recall@0.50: 0.5737704634666443	Valid_mAP@0.50: 0.1679239422082901	Valid_F1@0.50: 0.16826923191547394	Valid_Best_score_threshold: 0.1899999976158142	
+
+Epoch 15 (16/50)  - LR/default: 0.00043333991664581766	
+
+Epoch 16 (17/50)  - Train_Inference_Time: 16047.899723052979	Train_PPYoloELoss/loss_cls: 0.9367841482162476	Train_PPYoloELoss/loss_iou: 0.9062834978103638	Train_PPYoloELoss/loss_dfl: 0.9093574285507202	Train_PPYoloELoss/loss: 2.752424955368042	
+
+Epoch 16 (17/50)  - Valid_Inference_Time: 691.3480758666992	Valid_PPYoloELoss/loss_cls: 0.8937481045722961	Valid_PPYoloELoss/loss_iou: 0.8267505764961243	Valid_PPYoloELoss/loss_dfl: 0.8279402852058411	Valid_PPYoloELoss/loss: 2.5484390258789062	Valid_Precision@0.50: 0.08067940920591354	Valid_Recall@0.50: 0.60317462682724	Valid_mAP@0.50: 0.21371302008628845	Valid_F1@0.50: 0.1423221081495285	Valid_Best_score_threshold: 0.2199999988079071	
+
+Epoch 16 (17/50)  - LR/default: 0.00042234366513768917	
+
+Epoch 17 (18/50)  - Train_Inference_Time: 16362.162351608276	Train_PPYoloELoss/loss_cls: 0.875062108039856	Train_PPYoloELoss/loss_iou: 0.9045369029045105	Train_PPYoloELoss/loss_dfl: 0.8628948926925659	Train_PPYoloELoss/loss: 2.642493724822998	
+
+Epoch 17 (18/50)  - Valid_Inference_Time: 609.5843315124512	Valid_PPYoloELoss/loss_cls: 0.9139803647994995	Valid_PPYoloELoss/loss_iou: 0.7791450619697571	Valid_PPYoloELoss/loss_dfl: 0.8215512037277222	Valid_PPYoloELoss/loss: 2.514676570892334	Valid_Precision@0.50: 0.07858546078205109	Valid_Recall@0.50: 0.6779661178588867	Valid_mAP@0.50: 0.269365519285202	Valid_F1@0.50: 0.14084507524967194	Valid_Best_score_threshold: 0.23999999463558197	
+
+Epoch 17 (18/50)  - LR/default: 0.0004106933218547352	
+
+Epoch 18 (19/50)  - Train_Inference_Time: 15151.124238967896	Train_PPYoloELoss/loss_cls: 0.909546434879303	Train_PPYoloELoss/loss_iou: 0.8782941102981567	Train_PPYoloELoss/loss_dfl: 0.8759545087814331	Train_PPYoloELoss/loss: 2.663795232772827	
+
+Epoch 18 (19/50)  - Valid_Inference_Time: 595.8802700042725	Valid_PPYoloELoss/loss_cls: 0.8742119073867798	Valid_PPYoloELoss/loss_iou: 0.7664965987205505	Valid_PPYoloELoss/loss_dfl: 0.8045851588249207	Valid_PPYoloELoss/loss: 2.445293664932251	Valid_Precision@0.50: 0.06296851485967636	Valid_Recall@0.50: 0.7118644118309021	Valid_mAP@0.50: 0.2793556749820709	Valid_F1@0.50: 0.11570248007774353	Valid_Best_score_threshold: 0.3100000023841858	
+
+Epoch 18 (19/50)  - LR/default: 0.00039844060529946584	
+
+Epoch 19 (20/50)  - Train_Inference_Time: 15496.704578399658	Train_PPYoloELoss/loss_cls: 0.8746655583381653	Train_PPYoloELoss/loss_iou: 0.8821783661842346	Train_PPYoloELoss/loss_dfl: 0.8424504995346069	Train_PPYoloELoss/loss: 2.599294662475586	
+
+Epoch 19 (20/50)  - Valid_Inference_Time: 614.478588104248	Valid_PPYoloELoss/loss_cls: 0.9045888185501099	Valid_PPYoloELoss/loss_iou: 0.779390811920166	Valid_PPYoloELoss/loss_dfl: 0.8043749928474426	Valid_PPYoloELoss/loss: 2.4883546829223633	Valid_Precision@0.50: 0.053020961582660675	Valid_Recall@0.50: 0.7288135886192322	Valid_mAP@0.50: 0.22300350666046143	Valid_F1@0.50: 0.09885057806968689	Valid_Best_score_threshold: 0.44999998807907104	
+
+Epoch 19 (20/50)  - LR/default: 0.0003856399080452609	
+
+Epoch 20 (21/50)  - Train_Inference_Time: 15625.274658203125	Train_PPYoloELoss/loss_cls: 0.9170393943786621	Train_PPYoloELoss/loss_iou: 0.8868349194526672	Train_PPYoloELoss/loss_dfl: 0.8845171928405762	Train_PPYoloELoss/loss: 2.6883914470672607	
+
+Epoch 20 (21/50)  - Valid_Inference_Time: 619.725227355957	Valid_PPYoloELoss/loss_cls: 1.033847451210022	Valid_PPYoloELoss/loss_iou: 0.7808956503868103	Valid_PPYoloELoss/loss_dfl: 0.831116259098053	Valid_PPYoloELoss/loss: 2.6458592414855957	Valid_Precision@0.50: 0.039393939077854156	Valid_Recall@0.50: 1.0	Valid_mAP@0.50: 0.24070189893245697	Valid_F1@0.50: 0.07580175250768661	Valid_Best_score_threshold: 0.3700000047683716	
+
+Epoch 20 (21/50)  - LR/default: 0.0003723480552754644	
+
+Epoch 21 (22/50)  - Train_Inference_Time: 15596.28176689148	Train_PPYoloELoss/loss_cls: 0.8828555941581726	Train_PPYoloELoss/loss_iou: 0.8223289251327515	Train_PPYoloELoss/loss_dfl: 0.8410359025001526	Train_PPYoloELoss/loss: 2.546220302581787	
+
+Epoch 21 (22/50)  - Valid_Inference_Time: 585.1216316223145	Valid_PPYoloELoss/loss_cls: 0.8895947337150574	Valid_PPYoloELoss/loss_iou: 0.7614750266075134	Valid_PPYoloELoss/loss_dfl: 0.7258279919624329	Valid_PPYoloELoss/loss: 2.3768978118896484	Valid_Precision@0.50: 0.04921466112136841	Valid_Recall@0.50: 0.7704917788505554	Valid_mAP@0.50: 0.24902604520320892	Valid_F1@0.50: 0.09251968562602997	Valid_Best_score_threshold: 0.429999977350235	
+
+Epoch 21 (22/50)  - LR/default: 0.0003586240525235737	
+
+Epoch 22 (23/50)  - Train_Inference_Time: 15115.697145462036	Train_PPYoloELoss/loss_cls: 0.8821797966957092	Train_PPYoloELoss/loss_iou: 0.8354202508926392	Train_PPYoloELoss/loss_dfl: 0.8226127624511719	Train_PPYoloELoss/loss: 2.540212869644165	
+
+Epoch 22 (23/50)  - Valid_Inference_Time: 652.0209312438965	Valid_PPYoloELoss/loss_cls: 0.9021498560905457	Valid_PPYoloELoss/loss_iou: 0.8756337761878967	Valid_PPYoloELoss/loss_dfl: 0.7634196281433105	Valid_PPYoloELoss/loss: 2.541203260421753	Valid_Precision@0.50: 0.046927373856306076	Valid_Recall@0.50: 0.699999988079071	Valid_mAP@0.50: 0.2689858376979828	Valid_F1@0.50: 0.08795811980962753	Valid_Best_score_threshold: 0.4099999964237213	
+
+Epoch 22 (23/50)  - LR/default: 0.0003445288237343632	
+
+Epoch 23 (24/50)  - Train_Inference_Time: 15793.279647827148	Train_PPYoloELoss/loss_cls: 0.879748523235321	Train_PPYoloELoss/loss_iou: 0.8716915845870972	Train_PPYoloELoss/loss_dfl: 0.8364071846008301	Train_PPYoloELoss/loss: 2.5878472328186035	
+
+Epoch 23 (24/50)  - Valid_Inference_Time: 622.1253871917725	Valid_PPYoloELoss/loss_cls: 0.9589151740074158	Valid_PPYoloELoss/loss_iou: 0.7691410183906555	Valid_PPYoloELoss/loss_dfl: 0.8231726884841919	Valid_PPYoloELoss/loss: 2.5512290000915527	Valid_Precision@0.50: 0.035849057137966156	Valid_Recall@0.50: 0.9268292784690857	Valid_mAP@0.50: 0.2596586346626282	Valid_F1@0.50: 0.06902816146612167	Valid_Best_score_threshold: 0.3999999761581421	
+
+Epoch 23 (24/50)  - LR/default: 0.00033012494080874693	
+
+Epoch 24 (25/50)  - Train_Inference_Time: 15952.383756637573	Train_PPYoloELoss/loss_cls: 0.8877609968185425	Train_PPYoloELoss/loss_iou: 0.8163250088691711	Train_PPYoloELoss/loss_dfl: 0.8327999114990234	Train_PPYoloELoss/loss: 2.536885976791382	
+
+Epoch 24 (25/50)  - Valid_Inference_Time: 669.5597171783447	Valid_PPYoloELoss/loss_cls: 0.8981824517250061	Valid_PPYoloELoss/loss_iou: 0.7443733215332031	Valid_PPYoloELoss/loss_dfl: 0.7141323089599609	Valid_PPYoloELoss/loss: 2.3566880226135254	Valid_Precision@0.50: 0.04642166197299957	Valid_Recall@0.50: 0.761904776096344	Valid_mAP@0.50: 0.35099485516548157	Valid_F1@0.50: 0.08751139044761658	Valid_Best_score_threshold: 0.429999977350235	
+
+Epoch 24 (25/50)  - LR/default: 0.00031547634583299215	
+
+Epoch 25 (26/50)  - Train_Inference_Time: 15746.73867225647	Train_PPYoloELoss/loss_cls: 0.8720287084579468	Train_PPYoloELoss/loss_iou: 0.8376697897911072	Train_PPYoloELoss/loss_dfl: 0.8332038521766663	Train_PPYoloELoss/loss: 2.5429022312164307	
+
+Epoch 25 (26/50)  - Valid_Inference_Time: 674.2498874664307	Valid_PPYoloELoss/loss_cls: 0.9289695620536804	Valid_PPYoloELoss/loss_iou: 0.7295103073120117	Valid_PPYoloELoss/loss_dfl: 0.7002299427986145	Valid_PPYoloELoss/loss: 2.3587098121643066	Valid_Precision@0.50: 0.0446343794465065	Valid_Recall@0.50: 0.7460317611694336	Valid_mAP@0.50: 0.4319525361061096	Valid_F1@0.50: 0.08422938734292984	Valid_Best_score_threshold: 0.5700000524520874	
+
+Epoch 25 (26/50)  - LR/default: 0.00030064806722537163	
+
+Epoch 26 (27/50)  - Train_Inference_Time: 15737.411975860596	Train_PPYoloELoss/loss_cls: 0.89425128698349	Train_PPYoloELoss/loss_iou: 0.805757462978363	Train_PPYoloELoss/loss_dfl: 0.817728579044342	Train_PPYoloELoss/loss: 2.5177371501922607	
+
+Epoch 26 (27/50)  - Valid_Inference_Time: 613.0845546722412	Valid_PPYoloELoss/loss_cls: 0.9215267300605774	Valid_PPYoloELoss/loss_iou: 0.7155032157897949	Valid_PPYoloELoss/loss_dfl: 0.6704752445220947	Valid_PPYoloELoss/loss: 2.3075051307678223	Valid_Precision@0.50: 0.04651162773370743	Valid_Recall@0.50: 0.8196721076965332	Valid_mAP@0.50: 0.4128424823284149	Valid_F1@0.50: 0.08802817016839981	Valid_Best_score_threshold: 0.5400000214576721	
+
+Epoch 26 (27/50)  - LR/default: 0.0002857059310603421	
+
+Epoch 27 (28/50)  - Train_Inference_Time: 15394.176006317139	Train_PPYoloELoss/loss_cls: 0.8755093216896057	Train_PPYoloELoss/loss_iou: 0.8131794333457947	Train_PPYoloELoss/loss_dfl: 0.8097103238105774	Train_PPYoloELoss/loss: 2.498399257659912	
+
+Epoch 27 (28/50)  - Valid_Inference_Time: 625.0081062316895	Valid_PPYoloELoss/loss_cls: 0.8998494148254395	Valid_PPYoloELoss/loss_iou: 0.7220897674560547	Valid_PPYoloELoss/loss_dfl: 0.7035049796104431	Valid_PPYoloELoss/loss: 2.325444221496582	Valid_Precision@0.50: 0.04109589010477066	Valid_Recall@0.50: 0.8135592937469482	Valid_mAP@0.50: 0.4446605145931244	Valid_F1@0.50: 0.07823960483074188	Valid_Best_score_threshold: 0.5299999713897705	
+
+Epoch 27 (28/50)  - LR/default: 0.000270716268851747	
+
+Epoch 28 (29/50)  - Train_Inference_Time: 15458.874940872192	Train_PPYoloELoss/loss_cls: 0.8576818108558655	Train_PPYoloELoss/loss_iou: 0.8102268576622009	Train_PPYoloELoss/loss_dfl: 0.75091552734375	Train_PPYoloELoss/loss: 2.4188244342803955	
+
+Epoch 28 (29/50)  - Valid_Inference_Time: 645.3018188476562	Valid_PPYoloELoss/loss_cls: 1.018744945526123	Valid_PPYoloELoss/loss_iou: 0.7535374164581299	Valid_PPYoloELoss/loss_dfl: 0.7115668654441833	Valid_PPYoloELoss/loss: 2.483849287033081	Valid_Precision@0.50: 0.04096990078687668	Valid_Recall@0.50: 0.8305084705352783	Valid_mAP@0.50: 0.34992164373397827	Valid_F1@0.50: 0.07808765023946762	Valid_Best_score_threshold: 0.5600000023841858	
+
+Epoch 28 (29/50)  - LR/default: 0.00025574562309226115	
+
+Epoch 29 (30/50)  - Train_Inference_Time: 15620.540142059326	Train_PPYoloELoss/loss_cls: 0.8472824096679688	Train_PPYoloELoss/loss_iou: 0.784925639629364	Train_PPYoloELoss/loss_dfl: 0.7653229832649231	Train_PPYoloELoss/loss: 2.397531032562256	
+
+Epoch 29 (30/50)  - Valid_Inference_Time: 727.3218631744385	Valid_PPYoloELoss/loss_cls: 0.9606398344039917	Valid_PPYoloELoss/loss_iou: 0.7639729380607605	Valid_PPYoloELoss/loss_dfl: 0.6946807503700256	Valid_PPYoloELoss/loss: 2.4192934036254883	Valid_Precision@0.50: 0.045375216752290726	Valid_Recall@0.50: 0.8253968358039856	Valid_mAP@0.50: 0.4046981632709503	Valid_F1@0.50: 0.08602149784564972	Valid_Best_score_threshold: 0.5600000023841858	
+
+Epoch 29 (30/50)  - LR/default: 0.0002408604518562504	
+
+Epoch 30 (31/50)  - Train_Inference_Time: 16554.44312095642	Train_PPYoloELoss/loss_cls: 0.867562472820282	Train_PPYoloELoss/loss_iou: 0.7873634696006775	Train_PPYoloELoss/loss_dfl: 0.789190948009491	Train_PPYoloELoss/loss: 2.4441168308258057	
+
+Epoch 30 (31/50)  - Valid_Inference_Time: 706.9199085235596	Valid_PPYoloELoss/loss_cls: 0.9404413104057312	Valid_PPYoloELoss/loss_iou: 0.7843571305274963	Valid_PPYoloELoss/loss_dfl: 0.67179274559021	Valid_PPYoloELoss/loss: 2.3965911865234375	Valid_Precision@0.50: 0.04725898057222366	Valid_Recall@0.50: 0.8196721076965332	Valid_mAP@0.50: 0.4305531978607178	Valid_F1@0.50: 0.08936551213264465	Valid_Best_score_threshold: 0.6000000238418579	
+
+Epoch 30 (31/50)  - LR/default: 0.00022612683377738578	
+
+Epoch 31 (32/50)  - Train_Inference_Time: 15936.781644821167	Train_PPYoloELoss/loss_cls: 0.8594620823860168	Train_PPYoloELoss/loss_iou: 0.8132815361022949	Train_PPYoloELoss/loss_dfl: 0.7731662392616272	Train_PPYoloELoss/loss: 2.4459097385406494	
+
+Epoch 31 (32/50)  - Valid_Inference_Time: 704.9062252044678	Valid_PPYoloELoss/loss_cls: 0.9836210608482361	Valid_PPYoloELoss/loss_iou: 0.7638397216796875	Valid_PPYoloELoss/loss_dfl: 0.6759509444236755	Valid_PPYoloELoss/loss: 2.4234118461608887	Valid_Precision@0.50: 0.04840182512998581	Valid_Recall@0.50: 0.828125	Valid_mAP@0.50: 0.5058326125144958	Valid_F1@0.50: 0.09145814925432205	Valid_Best_score_threshold: 0.6000000238418579	
+
+Epoch 31 (32/50)  - LR/default: 0.0002116101747106783	
+
+Epoch 32 (33/50)  - Train_Inference_Time: 16237.489223480225	Train_PPYoloELoss/loss_cls: 0.8701910972595215	Train_PPYoloELoss/loss_iou: 0.7761929631233215	Train_PPYoloELoss/loss_dfl: 0.782438337802887	Train_PPYoloELoss/loss: 2.4288222789764404	
+
+Epoch 32 (33/50)  - Valid_Inference_Time: 676.713228225708	Valid_PPYoloELoss/loss_cls: 0.9482216238975525	Valid_PPYoloELoss/loss_iou: 0.7737391591072083	Valid_PPYoloELoss/loss_dfl: 0.7043762803077698	Valid_PPYoloELoss/loss: 2.4263370037078857	Valid_Precision@0.50: 0.044025156646966934	Valid_Recall@0.50: 0.8166666626930237	Valid_mAP@0.50: 0.4175878167152405	Valid_F1@0.50: 0.0835464596748352	Valid_Best_score_threshold: 0.4899999797344208	
+
+Epoch 32 (33/50)  - LR/default: 0.00019737491738113167	
+
+Epoch 33 (34/50)  - Train_Inference_Time: 17208.091735839844	Train_PPYoloELoss/loss_cls: 0.8587379455566406	Train_PPYoloELoss/loss_iou: 0.761069118976593	Train_PPYoloELoss/loss_dfl: 0.7449256181716919	Train_PPYoloELoss/loss: 2.3647327423095703	
+
+Epoch 33 (34/50)  - Valid_Inference_Time: 719.9783325195312	Valid_PPYoloELoss/loss_cls: 0.8684399127960205	Valid_PPYoloELoss/loss_iou: 0.8378942012786865	Valid_PPYoloELoss/loss_dfl: 0.7238739132881165	Valid_PPYoloELoss/loss: 2.4302079677581787	Valid_Precision@0.50: 0.048730965703725815	Valid_Recall@0.50: 0.800000011920929	Valid_mAP@0.50: 0.41870245337486267	Valid_F1@0.50: 0.09186602383852005	Valid_Best_score_threshold: 0.4599999785423279	
+
+Epoch 33 (34/50)  - LR/default: 0.00018348425530794496	
+
+Epoch 34 (35/50)  - Train_Inference_Time: 17954.081296920776	Train_PPYoloELoss/loss_cls: 0.8705681562423706	Train_PPYoloELoss/loss_iou: 0.7408609390258789	Train_PPYoloELoss/loss_dfl: 0.7558894753456116	Train_PPYoloELoss/loss: 2.367318630218506	
+
+Epoch 34 (35/50)  - Valid_Inference_Time: 664.1068458557129	Valid_PPYoloELoss/loss_cls: 0.9429801106452942	Valid_PPYoloELoss/loss_iou: 0.7915488481521606	Valid_PPYoloELoss/loss_dfl: 0.7759647965431213	Valid_PPYoloELoss/loss: 2.510493755340576	Valid_Precision@0.50: 0.037661049515008926	Valid_Recall@0.50: 0.9743589758872986	Valid_mAP@0.50: 0.4156353771686554	Valid_F1@0.50: 0.07251908630132675	Valid_Best_score_threshold: 0.4399999976158142	
+
+Epoch 34 (35/50)  - LR/default: 0.00016999985227422344	
+
+Epoch 35 (36/50)  - Train_Inference_Time: 17078.951835632324	Train_PPYoloELoss/loss_cls: 0.8358038067817688	Train_PPYoloELoss/loss_iou: 0.7427129745483398	Train_PPYoloELoss/loss_dfl: 0.7381493449211121	Train_PPYoloELoss/loss: 2.3166661262512207	
+
+Epoch 35 (36/50)  - Valid_Inference_Time: 949.7578144073486	Valid_PPYoloELoss/loss_cls: 0.9420871138572693	Valid_PPYoloELoss/loss_iou: 0.6870484352111816	Valid_PPYoloELoss/loss_dfl: 0.7234500050544739	Valid_PPYoloELoss/loss: 2.352585554122925	Valid_Precision@0.50: 0.036764707416296005	Valid_Recall@0.50: 0.9756097793579102	Valid_mAP@0.50: 0.5854517221450806	Valid_F1@0.50: 0.0708591639995575	Valid_Best_score_threshold: 0.5700000524520874	
+
+Epoch 35 (36/50)  - LR/default: 0.00015698156858753127	
+
+Epoch 36 (37/50)  - Train_Inference_Time: 15844.032287597656	Train_PPYoloELoss/loss_cls: 0.8699941039085388	Train_PPYoloELoss/loss_iou: 0.7962705492973328	Train_PPYoloELoss/loss_dfl: 0.7636166214942932	Train_PPYoloELoss/loss: 2.4298813343048096	
+
+Epoch 36 (37/50)  - Valid_Inference_Time: 672.5368499755859	Valid_PPYoloELoss/loss_cls: 0.8880810141563416	Valid_PPYoloELoss/loss_iou: 0.7221384644508362	Valid_PPYoloELoss/loss_dfl: 0.67322838306427	Valid_PPYoloELoss/loss: 2.283447742462158	Valid_Precision@0.50: 0.046992480754852295	Valid_Recall@0.50: 0.7936508059501648	Valid_mAP@0.50: 0.4588186740875244	Valid_F1@0.50: 0.08873114734888077	Valid_Best_score_threshold: 0.5199999809265137	
+
+Epoch 36 (37/50)  - LR/default: 0.00014448719534648045	
+
+Epoch 37 (38/50)  - Train_Inference_Time: 17532.525062561035	Train_PPYoloELoss/loss_cls: 0.8375297784805298	Train_PPYoloELoss/loss_iou: 0.7391294240951538	Train_PPYoloELoss/loss_dfl: 0.7293662428855896	Train_PPYoloELoss/loss: 2.306025266647339	
+
+Epoch 37 (38/50)  - Valid_Inference_Time: 690.3705596923828	Valid_PPYoloELoss/loss_cls: 0.931087851524353	Valid_PPYoloELoss/loss_iou: 0.7112831473350525	Valid_PPYoloELoss/loss_dfl: 0.7367109656333923	Valid_PPYoloELoss/loss: 2.379081964492798	Valid_Precision@0.50: 0.040235526859760284	Valid_Recall@0.50: 0.9534883499145508	Valid_mAP@0.50: 0.43365946412086487	Valid_F1@0.50: 0.07721281051635742	Valid_Best_score_threshold: 0.44999998807907104	
+
+Epoch 37 (38/50)  - LR/default: 0.0001325721978930042	
+
+Epoch 38 (39/50)  - Train_Inference_Time: 16688.953399658203	Train_PPYoloELoss/loss_cls: 0.8442507386207581	Train_PPYoloELoss/loss_iou: 0.7385520935058594	Train_PPYoloELoss/loss_dfl: 0.7187352180480957	Train_PPYoloELoss/loss: 2.3015382289886475	
+
+Epoch 38 (39/50)  - Valid_Inference_Time: 667.0312881469727	Valid_PPYoloELoss/loss_cls: 0.9062375426292419	Valid_PPYoloELoss/loss_iou: 0.7827762961387634	Valid_PPYoloELoss/loss_dfl: 0.6700136661529541	Valid_PPYoloELoss/loss: 2.35902738571167	Valid_Precision@0.50: 0.048192769289016724	Valid_Recall@0.50: 0.7868852615356445	Valid_mAP@0.50: 0.4011836647987366	Valid_F1@0.50: 0.09082308411598206	Valid_Best_score_threshold: 0.47999998927116394	
+
+Epoch 38 (39/50)  - LR/default: 0.00012128946958918978	
+
+Epoch 39 (40/50)  - Train_Inference_Time: 17306.122064590454	Train_PPYoloELoss/loss_cls: 0.8954749703407288	Train_PPYoloELoss/loss_iou: 0.7839621305465698	Train_PPYoloELoss/loss_dfl: 0.744044303894043	Train_PPYoloELoss/loss: 2.4234814643859863	
+
+Epoch 39 (40/50)  - Valid_Inference_Time: 629.5368671417236	Valid_PPYoloELoss/loss_cls: 0.9466447830200195	Valid_PPYoloELoss/loss_iou: 0.6677525043487549	Valid_PPYoloELoss/loss_dfl: 0.7179667353630066	Valid_PPYoloELoss/loss: 2.332364082336426	Valid_Precision@0.50: 0.035166818648576736	Valid_Recall@0.50: 1.0	Valid_mAP@0.50: 0.41916730999946594	Valid_F1@0.50: 0.0679442510008812	Valid_Best_score_threshold: 0.4599999785423279	
+
+Epoch 39 (40/50)  - LR/default: 0.0001106890970117096	
+
+Epoch 40 (41/50)  - Train_Inference_Time: 16506.0453414917	Train_PPYoloELoss/loss_cls: 0.8432676196098328	Train_PPYoloELoss/loss_iou: 0.7369844317436218	Train_PPYoloELoss/loss_dfl: 0.7348288893699646	Train_PPYoloELoss/loss: 2.3150811195373535	
+
+Epoch 40 (41/50)  - Valid_Inference_Time: 773.566484451294	Valid_PPYoloELoss/loss_cls: 0.8277555108070374	Valid_PPYoloELoss/loss_iou: 0.6903085708618164	Valid_PPYoloELoss/loss_dfl: 0.6768344640731812	Valid_PPYoloELoss/loss: 2.1948986053466797	Valid_Precision@0.50: 0.04155614599585533	Valid_Recall@0.50: 0.7966101765632629	Valid_mAP@0.50: 0.5132061243057251	Valid_F1@0.50: 0.07899159938097	Valid_Best_score_threshold: 0.4399999976158142	
+
+Epoch 40 (41/50)  - LR/default: 0.00010081813760620644	
+
+Epoch 41 (42/50)  - Train_Inference_Time: 16976.104736328125	Train_PPYoloELoss/loss_cls: 0.858427107334137	Train_PPYoloELoss/loss_iou: 0.7547092437744141	Train_PPYoloELoss/loss_dfl: 0.743281900882721	Train_PPYoloELoss/loss: 2.3564183712005615	
+
+Epoch 41 (42/50)  - Valid_Inference_Time: 668.9338684082031	Valid_PPYoloELoss/loss_cls: 0.8558979034423828	Valid_PPYoloELoss/loss_iou: 0.7438498139381409	Valid_PPYoloELoss/loss_dfl: 0.6755377054214478	Valid_PPYoloELoss/loss: 2.275285243988037	Valid_Precision@0.50: 0.043893128633499146	Valid_Recall@0.50: 0.8070175647735596	Valid_mAP@0.50: 0.45785096287727356	Valid_F1@0.50: 0.08325792104005814	Valid_Best_score_threshold: 0.4399999976158142	
+
+Epoch 41 (42/50)  - LR/default: 9.172041078867446e-05	
+
+Epoch 42 (43/50)  - Train_Inference_Time: 16582.111120224	Train_PPYoloELoss/loss_cls: 0.8741790056228638	Train_PPYoloELoss/loss_iou: 0.7867235541343689	Train_PPYoloELoss/loss_dfl: 0.7550684809684753	Train_PPYoloELoss/loss: 2.415971040725708	
+
+Epoch 42 (43/50)  - Valid_Inference_Time: 599.7214317321777	Valid_PPYoloELoss/loss_cls: 0.9402393698692322	Valid_PPYoloELoss/loss_iou: 0.6897273063659668	Valid_PPYoloELoss/loss_dfl: 0.7266110181808472	Valid_PPYoloELoss/loss: 2.3565778732299805	Valid_Precision@0.50: 0.03488372266292572	Valid_Recall@0.50: 1.0	Valid_mAP@0.50: 0.468760222196579	Valid_F1@0.50: 0.06741572916507721	Valid_Best_score_threshold: 0.4399999976158142	
+
+Epoch 42 (43/50)  - LR/default: 8.343630342118471e-05	
+
+Epoch 43 (44/50)  - Train_Inference_Time: 16935.523509979248	Train_PPYoloELoss/loss_cls: 0.8466449975967407	Train_PPYoloELoss/loss_iou: 0.7433395385742188	Train_PPYoloELoss/loss_dfl: 0.7356851696968079	Train_PPYoloELoss/loss: 2.325669765472412	
+
+Epoch 43 (44/50)  - Valid_Inference_Time: 679.6059608459473	Valid_PPYoloELoss/loss_cls: 0.9414772987365723	Valid_PPYoloELoss/loss_iou: 0.7369140982627869	Valid_PPYoloELoss/loss_dfl: 0.7556815147399902	Valid_PPYoloELoss/loss: 2.434072971343994	Valid_Precision@0.50: 0.03996194154024124	Valid_Recall@0.50: 1.0	Valid_mAP@0.50: 0.47468850016593933	Valid_F1@0.50: 0.0768527016043663	Valid_Best_score_threshold: 0.47999998927116394	
+
+Epoch 43 (44/50)  - LR/default: 7.60025905254918e-05	
+
+Epoch 44 (45/50)  - Train_Inference_Time: 16450.095415115356	Train_PPYoloELoss/loss_cls: 0.8391219973564148	Train_PPYoloELoss/loss_iou: 0.7612977027893066	Train_PPYoloELoss/loss_dfl: 0.7266908288002014	Train_PPYoloELoss/loss: 2.327110767364502	
+
+Epoch 44 (45/50)  - Valid_Inference_Time: 685.0309371948242	Valid_PPYoloELoss/loss_cls: 0.8870094418525696	Valid_PPYoloELoss/loss_iou: 0.74745774269104	Valid_PPYoloELoss/loss_dfl: 0.7071016430854797	Valid_PPYoloELoss/loss: 2.3415687084198	Valid_Precision@0.50: 0.04374999925494194	Valid_Recall@0.50: 0.7903226017951965	Valid_mAP@0.50: 0.4315153956413269	Valid_F1@0.50: 0.08291032165288925	Valid_Best_score_threshold: 0.4699999988079071	
+
+Epoch 44 (45/50)  - LR/default: 6.945227203041478e-05	
+
+Epoch 45 (46/50)  - Train_Inference_Time: 17065.674781799316	Train_PPYoloELoss/loss_cls: 0.8384923934936523	Train_PPYoloELoss/loss_iou: 0.6961590051651001	Train_PPYoloELoss/loss_dfl: 0.7135038375854492	Train_PPYoloELoss/loss: 2.248155355453491	
+
+Epoch 45 (46/50)  - Valid_Inference_Time: 720.2146053314209	Valid_PPYoloELoss/loss_cls: 0.9235234260559082	Valid_PPYoloELoss/loss_iou: 0.6684969663619995	Valid_PPYoloELoss/loss_dfl: 0.6963205337524414	Valid_PPYoloELoss/loss: 2.2883410453796387	Valid_Precision@0.50: 0.04011741653084755	Valid_Recall@0.50: 0.9534883499145508	Valid_mAP@0.50: 0.4588877856731415	Valid_F1@0.50: 0.07699530571699142	Valid_Best_score_threshold: 0.4699999988079071	
+
+Epoch 45 (46/50)  - LR/default: 6.381442627770745e-05	
+
+Epoch 46 (47/50)  - Train_Inference_Time: 17875.431299209595	Train_PPYoloELoss/loss_cls: 0.8328679800033569	Train_PPYoloELoss/loss_iou: 0.7358097434043884	Train_PPYoloELoss/loss_dfl: 0.7111918330192566	Train_PPYoloELoss/loss: 2.279869556427002	
+
+Epoch 46 (47/50)  - Valid_Inference_Time: 723.8984107971191	Valid_PPYoloELoss/loss_cls: 0.9817447066307068	Valid_PPYoloELoss/loss_iou: 0.742931067943573	Valid_PPYoloELoss/loss_dfl: 0.744457483291626	Valid_PPYoloELoss/loss: 2.4691333770751953	Valid_Precision@0.50: 0.03602726384997368	Valid_Recall@0.50: 0.9487179517745972	Valid_mAP@0.50: 0.4271504282951355	Valid_F1@0.50: 0.06941839307546616	Valid_Best_score_threshold: 0.47999998927116394	
+
+Epoch 46 (47/50)  - LR/default: 5.911408093673812e-05	
+
+Epoch 47 (48/50)  - Train_Inference_Time: 17206.342458724976	Train_PPYoloELoss/loss_cls: 0.8447129130363464	Train_PPYoloELoss/loss_iou: 0.75560063123703	Train_PPYoloELoss/loss_dfl: 0.7046594023704529	Train_PPYoloELoss/loss: 2.3049731254577637	
+
+Epoch 47 (48/50)  - Valid_Inference_Time: 745.1112270355225	Valid_PPYoloELoss/loss_cls: 0.9780062437057495	Valid_PPYoloELoss/loss_iou: 0.6815038919448853	Valid_PPYoloELoss/loss_dfl: 0.7216383814811707	Valid_PPYoloELoss/loss: 2.38114857673645	Valid_Precision@0.50: 0.034914951771497726	Valid_Recall@0.50: 1.0	Valid_mAP@0.50: 0.42393502593040466	Valid_F1@0.50: 0.06747405230998993	Valid_Best_score_threshold: 0.47999998927116394	
+
+Epoch 47 (48/50)  - LR/default: 5.537210190101825e-05	
+
+Epoch 48 (49/50)  - Train_Inference_Time: 16232.259273529053	Train_PPYoloELoss/loss_cls: 0.8607200384140015	Train_PPYoloELoss/loss_iou: 0.719471275806427	Train_PPYoloELoss/loss_dfl: 0.7487324476242065	Train_PPYoloELoss/loss: 2.3289237022399902	
+
+Epoch 48 (49/50)  - Valid_Inference_Time: 633.8191032409668	Valid_PPYoloELoss/loss_cls: 0.86482173204422	Valid_PPYoloELoss/loss_iou: 0.710293710231781	Valid_PPYoloELoss/loss_dfl: 0.6723079681396484	Valid_PPYoloELoss/loss: 2.2474234104156494	Valid_Precision@0.50: 0.041916169226169586	Valid_Recall@0.50: 0.8305084705352783	Valid_mAP@0.50: 0.4896543622016907	Valid_F1@0.50: 0.07980456203222275	Valid_Best_score_threshold: 0.47999998927116394	
+
+Epoch 48 (49/50)  - LR/default: 5.260510065979346e-05	
+
+Epoch 49 (50/50)  - Train_Inference_Time: 16431.390523910522	Train_PPYoloELoss/loss_cls: 0.8592721223831177	Train_PPYoloELoss/loss_iou: 0.759979248046875	Train_PPYoloELoss/loss_dfl: 0.7558799386024475	Train_PPYoloELoss/loss: 2.375131368637085	
+
+Epoch 49 (50/50)  - Valid_Inference_Time: 733.8860034942627	Valid_PPYoloELoss/loss_cls: 0.8357758522033691	Valid_PPYoloELoss/loss_iou: 0.6870489716529846	Valid_PPYoloELoss/loss_dfl: 0.6628996729850769	Valid_PPYoloELoss/loss: 2.1857244968414307	Valid_Precision@0.50: 0.042757418006658554	Valid_Recall@0.50: 0.8305084705352783	Valid_mAP@0.50: 0.4896610677242279	Valid_F1@0.50: 0.08132780343294144	Valid_Best_score_threshold: 0.44999998807907104	
+
+Epoch 49 (50/50)  - LR/default: 5.0825360555894456e-05	

@@ -1,0 +1,6 @@
+[2026-05-10 22:31:53] DEBUG - matplotlib - matplotlib data path: d:\CS_5934 - Capstone\archive\yolonas-env\lib\site-packages\matplotlib\mpl-data
+[2026-05-10 22:31:53] DEBUG - matplotlib - CONFIGDIR=C:\Users\kaota\.matplotlib
+[2026-05-10 22:31:53] DEBUG - matplotlib - interactive is False
+[2026-05-10 22:31:53] DEBUG - matplotlib - platform is win32
+[2026-05-10 22:31:53] DEBUG - matplotlib - CACHEDIR=C:\Users\kaota\.matplotlib
+[2026-05-10 22:31:53] DEBUG - matplotlib.font_manager - Using fontManager instance from C:\Users\kaota\.matplotlib\fontlist-v390.json

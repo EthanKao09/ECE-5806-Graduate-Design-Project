@@ -1,0 +1,34 @@
+============================================================
+New run started at 2026-05-10.22:31:51.872631
+sys.argv: "d:\CS_5934 - Capstone\archive\yolonas-env\lib\site-packages\ipykernel_launcher.py --f=c:\Users\kaota\AppData\Roaming\jupyter\runtime\kernel-v3195576cae60725535f707716b28ecba2ed61423c.json"
+============================================================
+The console stream is logged into C:\Users\kaota\sg_logs\console.log
+
+Indexing dataset annotations:   0%|          | 0/28 [00:00<?, ?it/s]
+Indexing dataset annotations:  50%|█████     | 14/28 [00:00<00:00, 132.99it/s]
+Indexing dataset annotations: 100%|██████████| 28/28 [00:00<00:00, 153.94it/s]
+
+Indexing dataset annotations:   0%|          | 0/6 [00:00<?, ?it/s]
+Indexing dataset annotations: 100%|██████████| 6/6 [00:00<00:00, 162.92it/s]
+
+Indexing dataset annotations:   0%|          | 0/6 [00:00<?, ?it/s]
+Indexing dataset annotations: 100%|██████████| 6/6 [00:00<00:00, 133.79it/s]
+
+Indexing dataset annotations:   0%|          | 0/28 [00:00<?, ?it/s]
+Indexing dataset annotations: 100%|██████████| 28/28 [00:00<00:00, 793.46it/s]
+
+Indexing dataset annotations:   0%|          | 0/6 [00:00<?, ?it/s]
+Indexing dataset annotations: 100%|██████████| 6/6 [00:00<00:00, 696.88it/s]
+
+Indexing dataset annotations:   0%|          | 0/6 [00:00<?, ?it/s]
+Indexing dataset annotations: 100%|██████████| 6/6 [00:00<00:00, 533.80it/s]
+The console stream is now moved to D:\CS_5934 - Capstone\archive\checkpoints\strawberry_yolo_nas\RUN_20260510_223918_728162/console_May10_22_39_18.txt
+d:\CS_5934 - Capstone\archive\yolonas-env\lib\site-packages\super_gradients\common\registry\registry.py:72: DeprecationWarning: Object name `linear_epoch_step` is now deprecated. Please replace it with `LinearEpochLRWarmup`.
+  warnings.warn(f"Object name `{name}` is now deprecated. Please replace it with `{deprecated_names[name]}`.", DeprecationWarning)
+d:\CS_5934 - Capstone\archive\yolonas-env\lib\site-packages\super_gradients\training\utils\optimizer_utils.py:108: DeprecationWarning: initialize_param_groups and update_param_groups usages are deprecated since 3.4.0, will be removed in 3.5.0 and have no effect. 
+ Assign different learning rates by passing a mapping of layer name prefixes to lr values through initial_lr training hyperparameter (i.e initial_lr={'backbone': 0.01, 'default':0.1})
+  warnings.warn(
+  0%|          | 0/7 [00:00<?, ?it/s]Train epoch 0:   0%|          | 0/7 [00:00<?, ?it/s]Train epoch 0:   0%|          | 0/7 [00:02<?, ?it/s, PPYoloELoss/loss=4.33, PPYoloELoss/loss_cls=1.52, PPYoloELoss/loss_dfl=1.46, PPYoloELoss/loss_iou=1.35, gpu_mem=0]Train epoch 0:  14%|█▍        | 1/7 [00:02<00:17,  2.91s/it, PPYoloELoss/loss=4.33, PPYoloELoss/loss_cls=1.52, PPYoloELoss/loss_dfl=1.46, PPYoloELoss/loss_iou=1.35, gpu_mem=0]Train epoch 0:  14%|█▍        | 1/7 [00:05<00:17,  2.91s/it, PPYoloELoss/loss=4.26, PPYoloELoss/loss_cls=1.3, PPYoloELoss/loss_dfl=1.46, PPYoloELoss/loss_iou=1.51, gpu_mem=0] Train epoch 0:  29%|██▊       | 2/7 [00:05<00:13,  2.60s/it, PPYoloELoss/loss=4.26, PPYoloELoss/loss_cls=1.3, PPYoloELoss/loss_dfl=1.46, PPYoloELoss/loss_iou=1.51, gpu_mem=0]Train epoch 0:  29%|██▊       | 2/7 [00:07<00:13,  2.60s/it, PPYoloELoss/loss=4.25, PPYoloELoss/loss_cls=1.29, PPYoloELoss/loss_dfl=1.45, PPYoloELoss/loss_iou=1.51, gpu_mem=0]Train epoch 0:  43%|████▎     | 3/7 [00:07<00:09,  2.41s/it, PPYoloELoss/loss=4.25, PPYoloELoss/loss_cls=1.29, PPYoloELoss/loss_dfl=1.45, PPYoloELoss/loss_iou=1.51, gpu_mem=0]Train epoch 0:  43%|████▎     | 3/7 [00:09<00:09,  2.41s/it, PPYoloELoss/loss=4.25, PPYoloELoss/loss_cls=1.29, PPYoloELoss/loss_dfl=1.46, PPYoloELoss/loss_iou=1.51, gpu_mem=0]Train epoch 0:  57%|█████▋    | 4/7 [00:09<00:06,  2.24s/it, PPYoloELoss/loss=4.25, PPYoloELoss/loss_cls=1.29, PPYoloELoss/loss_dfl=1.46, PPYoloELoss/loss_iou=1.51, gpu_mem=0]Train epoch 0:  57%|█████▋    | 4/7 [00:11<00:06,  2.24s/it, PPYoloELoss/loss=4.25, PPYoloELoss/loss_cls=1.27, PPYoloELoss/loss_dfl=1.46, PPYoloELoss/loss_iou=1.52, gpu_mem=0]Train epoch 0:  71%|███████▏  | 5/7 [00:11<00:04,  2.14s/it, PPYoloELoss/loss=4.25, PPYoloELoss/loss_cls=1.27, PPYoloELoss/loss_dfl=1.46, PPYoloELoss/loss_iou=1.52, gpu_mem=0]Train epoch 0:  71%|███████▏  | 5/7 [00:13<00:04,  2.14s/it, PPYoloELoss/loss=4.25, PPYoloELoss/loss_cls=1.27, PPYoloELoss/loss_dfl=1.46, PPYoloELoss/loss_iou=1.52, gpu_mem=0]Train epoch 0:  86%|████████▌ | 6/7 [00:13<00:02,  2.03s/it, PPYoloELoss/loss=4.25, PPYoloELoss/loss_cls=1.27, PPYoloELoss/loss_dfl=1.46, PPYoloELoss/loss_iou=1.52, gpu_mem=0]Train epoch 0:  86%|████████▌ | 6/7 [00:15<00:02,  2.03s/it, PPYoloELoss/loss=4.26, PPYoloELoss/loss_cls=1.32, PPYoloELoss/loss_dfl=1.46, PPYoloELoss/loss_iou=1.48, gpu_mem=0]Train epoch 0: 100%|██████████| 7/7 [00:15<00:00,  2.01s/it, PPYoloELoss/loss=4.26, PPYoloELoss/loss_cls=1.32, PPYoloELoss/loss_dfl=1.46, PPYoloELoss/loss_iou=1.48, gpu_mem=0]Train epoch 0: 100%|██████████| 7/7 [00:15<00:00,  2.17s/it, PPYoloELoss/loss=4.26, PPYoloELoss/loss_cls=1.32, PPYoloELoss/loss_dfl=1.46, PPYoloELoss/loss_iou=1.48, gpu_mem=0]
+  0%|          | 0/1 [00:00<?, ?it/s]Validating:   0%|          | 0/1 [00:00<?, ?it/s]Validating: 100%|██████████| 1/1 [00:00<00:00,  1.82it/s]Validating: 100%|██████████| 1/1 [00:00<00:00,  1.82it/s]
+d:\CS_5934 - Capstone\archive\yolonas-env\lib\site-packages\super_gradients\training\losses\ppyolo_loss.py:669: DeprecationWarning: A reg_max argument is not needed for PPYoloE loss anymore. It is deprecated since SG 3.6.0 and will be removed in the SG 3.8.0.You can safely omit this argument as it is not used anymore and we infer it automatically from model's outputs
+  warnings.warn(
