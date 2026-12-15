@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Live Stream{% endblock %}
+{% block nav_stream %}active{% endblock %}
+
+{% block content %}
+<div class="page">
+    <div class="page-header">
+        <h1>AI-Deck Live Stream</h1>
+        <p>Connect to the drone's WiFi network, then start the stream to view the camera feed.</p>
+    </div>
+
+    <div class="card animate-in">
+        <h2>Connection</h2>
+        <div style="display:flex; gap:12px; align-items:flex-end; flex-wrap:wrap;">
+            <div style="flex:1; min-width:140px;">
+                <label for="ip">IP Address</label>
+                <input type="text" id="ip" value="192.168.4.1" style="margin-bottom:0;">
+            </div>
+            <div style="width:100px;">
+                <label for="port">Port</label>
+                <input type="text" id="port" value="5000" style="margin-bottom:0;">
+            </div>
+            <div class="btn-group" style="padding-bottom:2px;">
+                <button class="btn btn-success" onclick="startStream()" id="startBtn">Start</button>
+                <button class="btn btn-danger" onclick="stopStream()">Stop</button>
+            </div>
+        </div>
+        <div class="mt-2">
+            <span id="status" class="badge badge-neutral">Disconnected</span>
+        </div>
+    </div>
+
+    <div class="card animate-in">
+        <h2>Feed</h2>
+        <div class="feed-wrap">
+            <img id="feed" style="display:none;">
+            <span id="placeholder" class="feed-placeholder">No stream active</span>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function startStream() {
+    const ip = document.getElementById('ip').value;
+    const port = document.getElementById('port').value;
+    const form = new FormData();
+    form.append('ip', ip);
+    form.append('port', port);
+
+    const badge = document.getElementById('status');
+    const btn = document.getElementById('startBtn');
+    badge.textContent = 'Connecting...';
+    badge.className = 'badge badge-warning';
+    btn.innerHTML = '<span class="spinner"></span>';
+    btn.disabled = true;
+
+    fetch('/stream/start', { method: 'POST', body: form })
+        .then(r => r.json())
+        .then(data => {
+            btn.innerHTML = 'Start';
+            btn.disabled = false;
+            if (data.status === 'connected' || data.status === 'already running') {
+                badge.textContent = 'Connected';
+                badge.className = 'badge badge-success';
+                document.getElementById('feed').src = '/stream/feed?' + Date.now();
+                document.getElementById('feed').style.display = 'block';
+                document.getElementById('placeholder').style.display = 'none';
+            } else {
+                badge.textContent = data.error || 'Connection failed';
+                badge.className = 'badge badge-danger';
+            }
+        })
+        .catch(err => {
+            btn.innerHTML = 'Start';
+            btn.disabled = false;
+            badge.textContent = 'Error: ' + err;
+            badge.className = 'badge badge-danger';
+        });
+}
+
+function stopStream() {
+    fetch('/stream/stop', { method: 'POST' })
+        .then(r => r.json())
+        .then(data => {
+            document.getElementById('status').textContent = 'Disconnected';
+            document.getElementById('status').className = 'badge badge-neutral';
+            document.getElementById('feed').style.display = 'none';
+            document.getElementById('placeholder').style.display = 'block';
+        });
+}
+</script>
+{% endblock %}

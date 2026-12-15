@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Upload Images{% endblock %}
+{% block nav_upload %}active{% endblock %}
+
+{% block content %}
+<div class="page animate-in">
+    <div class="page-header">
+        <h1>Upload Images</h1>
+        <p>Upload drone-captured images for yield analysis.</p>
+    </div>
+
+    <div class="card">
+        <form action="/upload" method="POST" enctype="multipart/form-data">
+            <label class="upload-zone" for="file-input">
+                <span class="upload-icon">&#8682;</span>
+                <p>Click to select images or drag them here</p>
+                <p style="margin-top:6px; font-size:0.75rem;">JPG, PNG accepted</p>
+                <input type="file" id="file-input" name="files" multiple accept=".jpg,.jpeg,.png,image/jpeg,image/png" style="display:none;" onchange="updateLabel(this)">
+            </label>
+            <p id="file-count" class="text-muted mt-2" style="font-size:0.82rem;"></p>
+            <div class="mt-2">
+                <button type="submit" class="btn btn-primary">Upload</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function updateLabel(input) {
+    const count = input.files.length;
+    document.getElementById('file-count').textContent = count ? count + ' file' + (count > 1 ? 's' : '') + ' selected' : '';
+}
+</script>
+{% endblock %}

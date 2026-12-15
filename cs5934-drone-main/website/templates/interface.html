@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Program Drone{% endblock %}
+{% block nav_program %}active{% endblock %}
+
+{% block content %}
+<div class="page">
+    <div class="page-header">
+        <h1>Program Drone</h1>
+        <p>Send a prompt to generate Crazyflie flight code.</p>
+    </div>
+
+    <div class="card animate-in">
+        <h2>Prompt</h2>
+        <form method="POST" id="progForm">
+            <textarea name="user_input" placeholder="Enter your prompt here..." required></textarea>
+            <button type="submit" class="btn btn-primary" id="progBtn">Send to Drone</button>
+        </form>
+    </div>
+
+    {% if output_text %}
+    <div class="card animate-in">
+        <h2>Generated Code</h2>
+        <div class="code-block">{{ output_text }}</div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('progForm').addEventListener('submit', function() {
+    const btn = document.getElementById('progBtn');
+    btn.innerHTML = '<span class="spinner"></span> Generating...';
+    btn.disabled = true;
+});
+</script>
+{% endblock %}

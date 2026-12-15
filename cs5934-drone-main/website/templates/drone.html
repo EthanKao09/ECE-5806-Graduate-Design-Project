@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Drone Control{% endblock %}
+{% block nav_drone %}active{% endblock %}
+
+{% block content %}
+<div class="page">
+    <div class="page-header">
+        <h1>Drone Control</h1>
+        <p>Describe what you want the drone to do. An LLM generates the flight code, which you can review and run.</p>
+    </div>
+
+    <div class="card animate-in">
+        <h2>Command</h2>
+        <form method="POST" action="/drone/generate" id="genForm">
+            <label for="api_key">Gemini API Key</label>
+            <input type="password" name="api_key" id="api_key" placeholder="Enter your Gemini API key..." value="{{ api_key or '' }}" required>
+
+            <label for="user_prompt">Flight instruction</label>
+            <textarea name="user_prompt" id="user_prompt" placeholder="e.g. Take off, hover for 3 seconds, fly forward 0.5m, then land." required>{{ user_prompt or '' }}</textarea>
+
+            <button type="submit" class="btn btn-primary" id="genBtn">Generate Code</button>
+        </form>
+    </div>
+
+    {% if error %}
+    <div class="card animate-in">
+        <span class="badge badge-danger">Error</span>
+        <p class="mt-2" style="color: var(--danger); font-size: 0.88rem;">{{ error }}</p>
+    </div>
+    {% endif %}
+
+    {% if generated_code %}
+    <div class="card animate-in">
+        <h2>Generated Code</h2>
+        <div class="code-block">{{ generated_code }}</div>
+        <form method="POST" action="/drone/run" class="mt-3" id="runForm">
+            <input type="hidden" name="code" value="{{ generated_code }}">
+            <button type="submit" class="btn btn-success" id="runBtn">Run on Drone</button>
+        </form>
+    </div>
+    {% endif %}
+
+    {% if run_output is not none %}
+    <div class="card animate-in">
+        <h2>Output</h2>
+        <div class="terminal">{{ run_output }}</div>
+        {% if run_success %}
+        <div class="mt-2"><span class="badge badge-success">Completed</span></div>
+        {% else %}
+        <div class="mt-2"><span class="badge badge-danger">Failed</span></div>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('genForm').addEventListener('submit', function() {
+    const btn = document.getElementById('genBtn');
+    btn.innerHTML = '<span class="spinner"></span> Generating...';
+    btn.disabled = true;
+});
+{% if generated_code %}
+document.getElementById('runForm').addEventListener('submit', function() {
+    const btn = document.getElementById('runBtn');
+    btn.innerHTML = '<span class="spinner"></span> Running...';
+    btn.disabled = true;
+});
+{% endif %}
+</script>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}DroneYield{% endblock %}
+{% block nav_home %}active{% endblock %}
+
+{% block content %}
+<div class="page" style="max-width:900px;">
+    <div class="hero">
+        <h1>DroneYield</h1>
+        <p>AI-powered yield prediction from drone imagery. Fly, capture, analyze.</p>
+    </div>
+
+    <div class="feature-grid">
+        <a href="/yield" class="feature-card">
+            <span class="icon">&#127807;</span>
+            <h3>Yield Prediction</h3>
+            <p>Get AI-generated crop yield estimates from captured drone images.</p>
+        </a>
+        <a href="/viewer" class="feature-card">
+            <span class="icon">&#128247;</span>
+            <h3>Image Viewer</h3>
+            <p>Browse and review images captured during drone flights.</p>
+        </a>
+        <a href="/upload" class="feature-card">
+            <span class="icon">&#128228;</span>
+            <h3>Upload Images</h3>
+            <p>Upload drone-captured images for yield analysis.</p>
+        </a>
+        <a href="/drone" class="feature-card">
+            <span class="icon">&#9992;</span>
+            <h3>Drone Control</h3>
+            <p>Describe flight commands in natural language and execute them.</p>
+        </a>
+        <a href="/stream" class="feature-card">
+            <span class="icon">&#128225;</span>
+            <h3>Live Stream</h3>
+            <p>View the real-time camera feed from the AI-Deck.</p>
+        </a>
+    </div>
+</div>
+{% endblock %}

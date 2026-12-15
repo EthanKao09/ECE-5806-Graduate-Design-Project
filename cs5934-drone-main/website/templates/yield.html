@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block title %}Yield Prediction{% endblock %}
+{% block nav_yield %}active{% endblock %}
+
+{% block content %}
+<div class="page animate-in">
+    <div class="page-header">
+        <h1>Yield Prediction</h1>
+        <p>AI-estimated crop yield from drone imagery.</p>
+    </div>
+
+    {% if error %}
+    <div class="card" style="border:1px solid var(--danger); margin-bottom:1.5rem;">
+        <p style="color:var(--danger);">{{ error }}</p>
+    </div>
+    {% endif %}
+
+    <div class="card" style="margin-bottom:1.5rem;">
+        <h2 style="margin-bottom:1rem; font-size:1.1rem;">Run Prediction</h2>
+        <form id="predict-form" method="POST" action="/yield/predict">
+            <div style="display:flex; gap:1rem; align-items:end; flex-wrap:wrap; margin-bottom:1rem;">
+                <div style="flex:1; min-width:200px;">
+                    <label style="display:block; margin-bottom:0.4rem; color:var(--text-secondary); font-size:0.85rem;">Model Checkpoint</label>
+                    <select name="model" style="width:100%; padding:0.6rem 0.8rem; background:var(--bg-input); color:var(--text-primary); border:1px solid var(--border); border-radius:var(--radius-sm); font-size:0.9rem;">
+                        <option value="baseline">Baseline (Random Split, Grayscale)</option>
+                        <option value="time_split">Time Split (Grayscale)</option>
+                        <option value="color_time_split">Time Split (Color)</option>
+                    </select>
+                </div>
+                <button type="submit" id="predict-btn" class="btn btn-primary" style="padding:0.6rem 1.5rem; background:var(--accent); color:white; border:none; border-radius:var(--radius-sm); cursor:pointer; font-size:0.9rem;">
+                    Run Prediction
+                </button>
+            </div>
+
+            {% if images %}
+            <p style="margin-bottom:0.6rem; color:var(--text-secondary); font-size:0.85rem;">
+                Select images to include <span style="color:var(--text-muted);">(need at least 7)</span>
+            </p>
+            <div id="image-grid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(130px, 1fr)); gap:0.6rem;">
+                {% for img in images %}
+                <label style="cursor:pointer; position:relative;">
+                    <input type="checkbox" name="selected_images" value="{{ img }}" class="img-checkbox" style="display:none;" checked>
+                    <div class="img-card" style="border:2px solid var(--accent); border-radius:var(--radius-sm); overflow:hidden; transition:var(--transition);">
+                        <img src="/uploads/{{ img }}" alt="{{ img }}" style="width:100%; aspect-ratio:16/9; object-fit:cover; display:block;">
+                        <p style="font-size:0.7rem; color:var(--text-muted); padding:0.3rem; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ img }}</p>
+                    </div>
+                </label>
+                {% endfor %}
+            </div>
+            <p style="margin-top:0.5rem; color:var(--text-muted); font-size:0.8rem;">
+                <span id="selected-count">{{ images|length }}</span> of {{ images|length }} selected
+            </p>
+            {% else %}
+            <p style="color:var(--text-muted); font-size:0.85rem;">No images uploaded yet. <a href="/upload" style="color:var(--accent);">Upload images</a> first.</p>
+            {% endif %}
+        </form>
+    </div>
+
+    <div class="card text-center">
+        {% if fruit_yield %}
+            <div class="yield-label">Predicted Yield</div>
+            <div class="yield-value" id="number">0 Strawberries</div>
+            {% if prediction_result %}
+            <p style="margin-top:0.8rem; color:var(--text-secondary); font-size:0.85rem;">
+                Mode: {{ prediction_result.mode }}
+            </p>
+            {% endif %}
+        {% else %}
+            <div class="yield-label">Awaiting Results</div>
+            <p class="text-muted" style="padding:1rem 0;">Select images and a model above, then click "Run Prediction".</p>
+        {% endif %}
+    </div>
+
+    {% if prediction_result and prediction_result.input_images %}
+    <div class="card" style="margin-top:1.5rem;">
+        <h2 style="margin-bottom:1rem; font-size:1.1rem;">Images Analyzed</h2>
+        <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(140px, 1fr)); gap:0.8rem;">
+            {% for img in prediction_result.input_images %}
+            <div style="text-align:center;">
+                <img src="/uploads/{{ img }}" alt="{{ img }}" style="width:100%; border-radius:var(--radius-sm); border:1px solid var(--border);">
+                <p style="font-size:0.75rem; color:var(--text-muted); margin-top:0.3rem;">{{ img }}</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.querySelectorAll('.img-checkbox').forEach(cb => {
+    cb.addEventListener('change', function() {
+        const card = this.nextElementSibling;
+        card.style.borderColor = this.checked ? 'var(--accent)' : 'var(--border)';
+        card.style.opacity = this.checked ? '1' : '0.4';
+        const count = document.querySelectorAll('.img-checkbox:checked').length;
+        document.getElementById('selected-count').textContent = count;
+    });
+});
+
+document.getElementById('predict-form').addEventListener('submit', function(e) {
+    const checked = document.querySelectorAll('.img-checkbox:checked').length;
+    if (checked < 7) {
+        e.preventDefault();
+        alert('Please select at least 7 images for prediction.');
+    }
+});
+</script>
+
+{% if fruit_yield %}
+<script>
+const predictedYield = {{ fruit_yield }};
+const unit = ' Strawberries';
+const duration = 1000;
+const frameRate = 60;
+const totalFrames = Math.round((duration / 1000) * frameRate);
+const increment = predictedYield / totalFrames;
+
+let currentNumber = 0;
+let frame = 0;
+
+function animateNumber() {
+    frame++;
+    currentNumber += increment;
+    if (frame < totalFrames) {
+        document.getElementById('number').textContent = Math.floor(currentNumber) + unit;
+        requestAnimationFrame(animateNumber);
+    } else {
+        document.getElementById('number').textContent = predictedYield + unit;
+    }
+}
+
+animateNumber();
+</script>
+{% endif %}
+{% endblock %}

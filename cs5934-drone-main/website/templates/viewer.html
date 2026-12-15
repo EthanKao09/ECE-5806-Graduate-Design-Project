@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Image Viewer{% endblock %}
+{% block nav_viewer %}active{% endblock %}
+
+{% block content %}
+<div class="page animate-in" style="max-width:800px;">
+    <div class="page-header">
+        <h1>Captured Images</h1>
+        <p>Browse images captured during drone flights.</p>
+    </div>
+
+    <div class="card">
+        <div class="viewer-wrap">
+            <div class="viewer-arrow" onclick="prevImage()">&#8592;</div>
+            <div style="flex:1; text-align:center;">
+                <img id="displayedImage" src="" alt="Drone image" class="viewer-img">
+                <div class="viewer-counter" id="counter"></div>
+            </div>
+            <div class="viewer-arrow" onclick="nextImage()">&#8594;</div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const images = {{ image_list | tojson }};
+let index = 0;
+
+function showImage() {
+    if (images.length === 0) {
+        document.getElementById('counter').textContent = 'No images uploaded';
+        return;
+    }
+    document.getElementById('displayedImage').src = '/uploads/' + images[index];
+    document.getElementById('counter').textContent = (index + 1) + ' / ' + images.length;
+}
+
+function nextImage() {
+    if (index < images.length - 1) { index++; showImage(); }
+}
+
+function prevImage() {
+    if (index > 0) { index--; showImage(); }
+}
+
+showImage();
+</script>
+{% endblock %}

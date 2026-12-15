@@ -1,0 +1,18 @@
+*.hdf
+*.txt
+.netrc
+
+# Ignore datasets
+DeepYield/InputData/
+DeepYield/index_county/
+
+# Ignore training outputs
+DeepYield/training/
+
+# Ignore numpy and model files
+*.npy
+*.ckpt*
+*.png
+
+# Ignore cache
+__pycache__/
