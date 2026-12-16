@@ -4,6 +4,10 @@ I trained an object detector to find strawberries in field images. The long-term
 
 ![dashboard](archive/strawberry_dashboard.png)
 
+<img src="cs5934-drone-main/DeepYield/training/strawberry_color_time_split/test_scatter.png" alt="color test results" width="49%"> <img src="cs5934-drone-main/DeepYield/training/strawberry_time_split/test_scatter.png" alt="grayscale test results" width="49%">
+
+Strawberry count model from the drone project below, tested on the latest dates. Color images on the left, grayscale on the right.
+
 ## How it went
 
 I ran 8 training runs of 50 epochs each while tuning settings. The best validation run reached:
